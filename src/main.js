@@ -1,6 +1,7 @@
 // Fatbike Sniper: hoofdlus, camera, besturing, schieten, rondes.
 import * as THREE from "three";
 import { CAMERA, CAMERA_BOTSING, CAMERA_STAND, KIJKEN, SCHOT } from "./config.js";
+import { VERSIES } from "./versies.js";
 import { laadKarate, TECHNIEK, STOTEN, TRAPPEN } from "./karate.js";
 import { bouwWereld, zetFietsenInRekken, bevries, laadSpeeltoestel, laadNatuur } from "./wereld.js";
 import { Graaf, Voetganger, Fietser, Auto, Boodschapper, Staander, werp, schrikVan, laatZweven, laatVallen, laatOpstijgen, maakBallon, plakVast } from "./verkeer.js";
@@ -2360,28 +2361,53 @@ for (const b of document.querySelectorAll("#levels button[data-level]")) b.addEv
   location.replace(`./?level=${b.dataset.level}&v=${window.VERSIE ?? ""}`);
 });
 
-// ---------- nieuwe versie? ----------
-// Een app op het beginscherm van de iPhone blijft vaak de oude pagina tonen. Daarom vragen we bij het openen
-// en elke keer dat het spel weer naar voren komt versie.json op (zonder cache). Is die anders, dan laden we
-// opnieuw met de nieuwe versie in het adres, zodat de browser alles vers ophaalt. Nooit midden in een ronde.
+// ---------- nieuwe versie? (standaard werkwijze: nooit vanzelf herladen) ----------
+// Een app op het beginscherm van de iPhone blijft vaak de oude pagina tonen. Daarom vragen we bij het openen, bij
+// terugkomen en elk halfuur versie.json op (zonder cache). Is het versienummer hoger, dan staat in het beginscherm
+// en na een ronde de knop "Nieuwe versie · bijwerken". Pas als je daarop tikt, laden we opnieuw.
+const hoger = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let nieuweVersie = null;
 async function kijkVersie() {
+  if (document.hidden || !navigator.onLine) return;
   try {
     const r = await fetch(`versie.json?t=${Date.now()}`, { cache: "no-store" });
-    const { versie } = await r.json();
-    if (versie && window.VERSIE && versie !== window.VERSIE) { nieuweVersie = versie; ververs(); }
+    const { app, versie } = await r.json();
+    if (app && window.APP_VERSIE && hoger(app, window.APP_VERSIE)) { nieuweVersie = versie; for (const k of document.querySelectorAll(".bijwerk")) k.hidden = false; }
   } catch {}
 }
-function ververs() {
-  if (!nieuweVersie || spel.bezig) return;
-  location.replace(`./?v=${nieuweVersie}&level=${LOCATIE}`);
-}
-$("#versie").textContent = (window.VERSIE_DATUM ? `Versie van ${window.VERSIE_DATUM}` : "") + (licht ? " · lichte weergave" : "") + (localStorage.getItem("fbs-beeldweg") ? ` · beeld weg: ${localStorage.getItem("fbs-beeldweg")}×` : "");
+for (const k of document.querySelectorAll(".bijwerk")) k.addEventListener("click", () => { if (nieuweVersie && !spel.bezig) location.replace(`./?v=${nieuweVersie}&level=${LOCATIE}`); });
+const versieRegel = $("#versie");
+versieRegel.innerHTML = `<button class="versieKnop" type="button">Versie ${window.APP_VERSIE ?? ""}</button>` + (licht ? " · lichte weergave" : "") + (localStorage.getItem("fbs-beeldweg") ? ` · beeld weg: ${localStorage.getItem("fbs-beeldweg")}×` : "");
 kijkVersie();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) kijkVersie(); });
 addEventListener("pageshow", (e) => { if (e.persisted) kijkVersie(); });
+setInterval(kijkVersie, 30 * 60 * 1000);
+
+// ---------- wijzigingen: tik op het versienummer; één keer vanzelf na een nieuwe versie ----------
+const wijzPaneel = $("#wijzPaneel");
+const lees = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const bewaar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function toonWijzigingen() {
+  $("#wijzLijst").innerHTML = VERSIES.map((v, i) => `<article${i === 0 ? ' class="nieuwste"' : ""}><h3>Versie ${esc(v.versie)}${i === 0 ? "<span>Nieuw</span>" : ""}</h3><p class="datum">${esc(v.datum)}</p><p class="titel">${esc(v.titel)}</p><ul>${v.punten.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></article>`).join("");
+  $("#wijzUit").checked = lees("fbs-wijzigingen-uit") === "ja";
+  wijzPaneel.hidden = false;
+}
+function sluitWijzigingen() {
+  bewaar("fbs-gezien", window.APP_VERSIE); bewaar("fbs-wijzigingen-uit", $("#wijzUit").checked ? "ja" : null);
+  wijzPaneel.hidden = true;
+}
+versieRegel.querySelector(".versieKnop").addEventListener("click", toonWijzigingen);
+wijzPaneel.querySelector(".wijzSluit").addEventListener("click", sluitWijzigingen);
+wijzPaneel.querySelector(".wijzGezien").addEventListener("click", sluitWijzigingen);
+wijzPaneel.addEventListener("click", (e) => { if (e.target === wijzPaneel) sluitWijzigingen(); });
+{
+  const gezien = lees("fbs-gezien");
+  if (!gezien) bewaar("fbs-gezien", window.APP_VERSIE);
+  else if (gezien !== window.APP_VERSIE && lees("fbs-wijzigingen-uit") !== "ja") setTimeout(toonWijzigingen, 600);
+}
 $("#volgende").addEventListener("click", () => {
-  if (nieuweVersie) return ververs(); $("#einde").hidden = true; $("#start").hidden = false; toonStart(); });
+  $("#einde").hidden = true; $("#start").hidden = false; toonStart(); });
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------- detail: dichtbij (of in de kijker) de fijne mens, ver weg de lichte ----------

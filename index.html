@@ -162,7 +162,25 @@ h1 span{color:var(--geel)}
 .rij{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .licht{pointer-events:auto;appearance:none;border:2px solid #fff3;background:#ffffff10;color:var(--ink);border-radius:999px;padding:8px 18px;font:700 15px system-ui;cursor:pointer}
 .paneel{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b0c0eee;pointer-events:auto;padding:16px;text-align:center}
-.paneel[hidden]{display:none}.paneel h2{margin:0;font:800 20px system-ui}
+.paneel[hidden]{display:none}
+.bijwerk{pointer-events:auto;appearance:none;border:0;border-radius:999px;padding:11px 22px;font:800 16px system-ui;background:#f97316;color:#151515;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bijwerk::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.bijwerk[hidden]{display:none}
+.versieKnop{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;pointer-events:auto}
+#wijzPaneel{place-content:stretch center}
+.wijz{width:min(540px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#16181c;border:1px solid #ffffff26;border-radius:16px;overflow:hidden;text-align:left;align-self:center}
+.wijzKop{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;border-bottom:1px solid #ffffff1f}
+.wijzSluit{width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;cursor:pointer}
+.wijzLijst{overflow:auto;overscroll-behavior:contain;padding:14px}
+.wijzLijst article{border:1px solid #ffffff1f;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#ffffff08}
+.wijzLijst article.nieuwste{border-color:var(--geel)}
+.wijzLijst h3{margin:0;font:800 16px system-ui}.wijzLijst h3 span{margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--geel);color:#151515;font-size:12px}
+.wijzLijst .datum{margin:3px 0 6px;font:13px system-ui;opacity:.7}.wijzLijst .titel{margin:0 0 4px;font-weight:700}
+.wijzLijst ul{margin:0;padding-left:20px;line-height:1.5}
+.wijzVoet{padding:10px 16px 14px;border-top:1px solid #ffffff1f;display:grid;gap:8px}
+.wijzVoet label{display:flex;align-items:center;gap:8px;min-height:44px;font:15px system-ui}
+.wijzVoet .groot{padding:12px;font-size:17px}
+@media (max-height:460px){.wijzVoet{grid-template-columns:1fr auto;align-items:center;padding:6px 14px 8px}.wijzVoet .groot{padding:10px 28px}.wijzKop{padding:4px 6px 4px 16px}}.paneel h2{margin:0;font:800 20px system-ui}
 .lijst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:min(700px,92vw)}
 .lijst button{appearance:none;border:2px solid #fff3;background:#ffffff10;color:var(--ink);border-radius:14px;padding:14px 12px;cursor:pointer;display:grid;gap:3px;font:800 16px system-ui}
 .lijst button small{color:var(--dim);font:600 12px system-ui}
@@ -287,6 +305,7 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
         <button id="kiesSpeler"><small>Speler</small><b></b></button>
         <button id="kiesLevel"><small>Level</small><b></b></button>
       </div>
+      <button class="bijwerk" type="button" hidden>Nieuwe versie · bijwerken</button>
       <button class="groot" id="begin">Begin</button>
       <div class="rij"><button class="licht" id="optieKnop">⚙ Opties</button><button class="licht" id="makersKnop">Makers</button></div>
       <p class="klein" id="startBest"></p>
@@ -297,6 +316,7 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
 
 <div class="paneel" id="spelerPaneel" hidden><h2>Kies je speler</h2><div class="lijst" id="spelers"></div></div>
 <div class="paneel" id="levelPaneel" hidden><h2>Kies een level</h2><div class="lijst" id="levels"><button data-level="julianaplein"><b>Julianaplein</b><small>Voorburg · rondes</small></button><button data-level="steelaan"><b>Van Steelaan</b><small>Voorburg · bonus, 3 minuten</small></button><button data-level="buskenhuet"><b>Busken Huethove</b><small>Zoetermeer · speeltuin</small></button><button data-level="hoekerkade"><b>Hoekerkade</b><small>Zoetermeer · hofje</small></button><button id="kooiKnop"><b>Kooigevecht</b><small>één tegen één</small></button><button data-level="landlust"><b>Landlustlaan</b><small>Leidschendam · karpervissen</small></button></div></div>
+<div class="paneel" id="wijzPaneel" hidden role="dialog" aria-labelledby="wijzTitel"><div class="wijz"><div class="wijzKop"><h2 id="wijzTitel">Wijzigingen</h2><button class="wijzSluit" type="button" aria-label="Sluiten">×</button></div><div class="wijzLijst" id="wijzLijst"></div><div class="wijzVoet"><label><input type="checkbox" id="wijzUit"> Wijzigingen niet meer vanzelf tonen</label><button class="groot wijzGezien" type="button">Gezien</button></div></div></div>
 <div class="paneel" id="makersPaneel" hidden><h2>Makers</h2><p class="klein" style="max-width:560px;margin:0">Gebouwen: 3D BAG (CC BY 4.0) · Kaart: © OpenStreetMap-bijdragers, BGT (PDOK) · Grond: Poly Haven (CC0) · Mensen: MakeHuman, Quaternius (CC0) · Fatbike: GokuSSJB, fiets: Fairyflosslord7, winkelwagen: adrianxy, auto's: NNXST, scailman, VertexVendingMac, tonielpro520, speeltoestel: JanStano, wapens: TastyTony, bumstrum, Planetrix23, San.Dro, bojidarkn, bomen: wersaus33 (Sketchfab, CC BY 4.0) · Geluid: opnames van ezwa, thore, Dsw4 (publiek domein) en Sonothèque ADVL (CC0) via Wikimedia Commons · Karatebewegingen: ACCAD/The Ohio State University (CC BY 3.0), Kyokushin-dataset Szczęsna e.a. (CC0), tutusho (Sketchfab Standard) · Vislevel: hengel “Fishing Rod” (emelyarules), molen “Spinning Reel” (SiBeRiEIIIkA), krat “Beer crate” (3DDomino), karper “Carp Fish” (huykhoi2407), stoel “Camping Chair” (lpfeffer), blikje “Beer can” (Arte Hexe), ambulance “Ambulance” (mk2design), alle CC BY 4.0 via Sketchfab</p><button class="groot" style="padding:9px 28px;font-size:16px">Klaar</button></div>
 
 <div id="vis" hidden>
@@ -318,14 +338,15 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
     <p class="plek" id="eindeReden"></p>
     <div id="eindeSterren"></div>
     <div id="eindeScore"></div>
+    <button class="bijwerk" type="button" hidden>Nieuwe versie · bijwerken</button>
     <button class="groot" id="volgende">Volgende ronde</button>
   </div>
 </div>
 
 <!-- versie -->
-<script>window.VERSIE = "236b49f95a"; window.VERSIE_DATUM = "26-11, 23:59";</script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=236b49f95a","./lib/three.module.js":"./lib/three.module.js?v=236b49f95a","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=236b49f95a","./lib/three-addons.js":"./lib/three-addons.js?v=236b49f95a","./src/autos.js":"./src/autos.js?v=236b49f95a","./src/config.js":"./src/config.js?v=236b49f95a","./src/effecten.js":"./src/effecten.js?v=236b49f95a","./src/figuren.js":"./src/figuren.js?v=236b49f95a","./src/geluid.js":"./src/geluid.js?v=236b49f95a","./src/karate.js":"./src/karate.js?v=236b49f95a","./src/kooi.js":"./src/kooi.js?v=236b49f95a","./src/magie.js":"./src/magie.js?v=236b49f95a","./src/main.js":"./src/main.js?v=236b49f95a","./src/mensen.js":"./src/mensen.js?v=236b49f95a","./src/muziek.js":"./src/muziek.js?v=236b49f95a","./src/straat.js":"./src/straat.js?v=236b49f95a","./src/verkeer.js":"./src/verkeer.js?v=236b49f95a","./src/vissen.js":"./src/vissen.js?v=236b49f95a","./src/wapens.js":"./src/wapens.js?v=236b49f95a","./src/wereld.js":"./src/wereld.js?v=236b49f95a"}}</script>
-<script type="module" src="./src/main.js?v=236b49f95a"></script>
+<script>window.VERSIE = "147d622bfe"; window.VERSIE_DATUM = "3-12, 22:40"; window.APP_VERSIE = "1.7.0";</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=147d622bfe","./lib/three.module.js":"./lib/three.module.js?v=147d622bfe","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=147d622bfe","./lib/three-addons.js":"./lib/three-addons.js?v=147d622bfe","./src/autos.js":"./src/autos.js?v=147d622bfe","./src/config.js":"./src/config.js?v=147d622bfe","./src/effecten.js":"./src/effecten.js?v=147d622bfe","./src/figuren.js":"./src/figuren.js?v=147d622bfe","./src/geluid.js":"./src/geluid.js?v=147d622bfe","./src/karate.js":"./src/karate.js?v=147d622bfe","./src/kooi.js":"./src/kooi.js?v=147d622bfe","./src/magie.js":"./src/magie.js?v=147d622bfe","./src/main.js":"./src/main.js?v=147d622bfe","./src/mensen.js":"./src/mensen.js?v=147d622bfe","./src/muziek.js":"./src/muziek.js?v=147d622bfe","./src/straat.js":"./src/straat.js?v=147d622bfe","./src/verkeer.js":"./src/verkeer.js?v=147d622bfe","./src/versies.js":"./src/versies.js?v=147d622bfe","./src/vissen.js":"./src/vissen.js?v=147d622bfe","./src/wapens.js":"./src/wapens.js?v=147d622bfe","./src/wereld.js":"./src/wereld.js?v=147d622bfe"}}</script>
+<script type="module" src="./src/main.js?v=147d622bfe"></script>
 <!-- /versie -->
 </body>
 </html>

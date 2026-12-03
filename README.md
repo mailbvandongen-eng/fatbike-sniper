@@ -48,9 +48,9 @@ Een nieuwe locatie toevoegen: zet hem in `tools/locaties.mjs`, met het midden in
 
 Een app op het beginscherm van de iPhone toont vaak nog de oude pagina. Daarom:
 
-- `tools/versie.mjs` berekent een versie (hash van alle spelbestanden) en zet die in `versie.json` en `index.html`. Elk bestand wordt opgehaald met `?v=<versie>`. Het script draait vanzelf vóór elke commit via `.git/hooks/pre-commit`; zet die hook opnieuw neer na een verse clone.
-- Bij het openen, en elke keer dat het spel weer naar voren komt, vraagt het spel `versie.json` op zonder cache. Is de versie anders, dan laadt het zichzelf opnieuw. Dat gebeurt nooit midden in een ronde.
-- Onder de Begin-knop staat van wanneer de versie is.
+- Het versienummer (semver) staat bovenaan `src/versies.js`, met per versie een korte uitleg. `tools/versie.mjs` zet het nummer en een code van alle spelbestanden in `versie.json`, `index.html` en `kooi.html`; elk bestand wordt opgehaald met `?v=<code>`. Het script draait vanzelf vóór elke commit via `.git/hooks/pre-commit`; zet die hook opnieuw neer na een verse clone.
+- Bij het openen, bij terugkomen en elk halfuur vraagt het spel `versie.json` op zonder cache. Is het versienummer hoger, dan verschijnt in het beginscherm en na een ronde de knop "Nieuwe versie · bijwerken". Het spel laadt nooit vanzelf opnieuw.
+- Onder de Begin-knop staat het versienummer; tik erop voor de wijzigingen. Na een nieuwe versie verschijnen die één keer vanzelf (uit te zetten).
 
 ## Fietsen en winkelwagen
 
