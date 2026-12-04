@@ -2,6 +2,11 @@
 // (semver: reparatie = laatste cijfer, nieuwe functie of level = middelste) met een korte uitleg in gewone taal.
 // tools/versie.mjs zet dit nummer in de pagina en in versie.json; alleen bij een nieuw nummer krijgen spelers de bijwerkknop.
 export const VERSIES = [
+  { versie: "1.8.0", datum: "4 december 2026", titel: "Spelen met een controller", punten: [
+    "Je kunt nu spelen met een controller, zoals de GameSir G8, Backbone, Kishi of een Xbox- of PlayStation-controller.",
+    "Rechterstick richten, L2 door de kijker, R2 schieten. Ook de menu's werk je met de controller af.",
+    "Zodra je de controller gebruikt, gaan de knoppen op het scherm weg. Raak je het scherm aan, dan komen ze terug.",
+  ] },
   { versie: "1.7.0", datum: "3 december 2026", titel: "Versienummer en wijzigingen", punten: [
     "Onder in het beginscherm staat het versienummer. Tik erop en je ziet wat er veranderd is.",
     "Is er een nieuwe versie, dan zie je in het beginscherm de knop Nieuwe versie · bijwerken. Het spel laadt niet meer vanzelf opnieuw.",

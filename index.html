@@ -216,6 +216,17 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
 @media (orientation:portrait) and (pointer:coarse){#draai{display:grid}}
 #laden{position:fixed;inset:0;display:grid;place-items:center;z-index:11;background:#111317;font-weight:700;color:var(--dim);--v:0}
 #laden i{display:block;width:200px;height:6px;margin:12px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--geel) calc(var(--v)*100%),#fff2 0)}
+/* ---------- controller: zodra je hem gebruikt, gaan de schermknoppen weg; de knop met de focus krijgt een rand ---------- */
+body.pad #hud .knop,body.pad #stick,body.pad #loopVlak,body.pad #zoom,body.pad #visTrek,body.pad #visNood,body.pad #geluidKnop{display:none!important}
+/* het controllermenu (Start): alleen de bekende iconen, voor wat anders alleen met een schermknop kan */
+#padMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;padding:14px;border-radius:22px;background:#111317e6;box-shadow:0 8px 30px #000a;pointer-events:auto}
+#padMenu[hidden]{display:none}
+#padLijst{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:min(560px,86vw)}
+#padLijst button{appearance:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--glas);border:2px solid #fff3;color:var(--ink);cursor:pointer}
+#padLijst svg{width:52%;height:52%}
+body.pad .padFocus{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #ffc83d88}
+#padIcoon{display:none;margin:6px auto 0;width:26px;height:26px;color:var(--dim)}
+body.pad #padIcoon{display:block}
 </style>
 </head>
 <body>
@@ -310,14 +321,15 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
       <div class="rij"><button class="licht" id="optieKnop">⚙ Opties</button><button class="licht" id="makersKnop">Makers</button></div>
       <p class="klein" id="startBest"></p>
       <p class="klein" id="versie"></p>
+      <svg id="padIcoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Controller"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
     </div>
   </div>
 </div>
 
 <div class="paneel" id="spelerPaneel" hidden><h2>Kies je speler</h2><div class="lijst" id="spelers"></div></div>
 <div class="paneel" id="levelPaneel" hidden><h2>Kies een level</h2><div class="lijst" id="levels"><button data-level="julianaplein"><b>Julianaplein</b><small>Voorburg · rondes</small></button><button data-level="steelaan"><b>Van Steelaan</b><small>Voorburg · bonus, 3 minuten</small></button><button data-level="buskenhuet"><b>Busken Huethove</b><small>Zoetermeer · speeltuin</small></button><button data-level="hoekerkade"><b>Hoekerkade</b><small>Zoetermeer · hofje</small></button><button id="kooiKnop"><b>Kooigevecht</b><small>één tegen één</small></button><button data-level="landlust"><b>Landlustlaan</b><small>Leidschendam · karpervissen</small></button></div></div>
-<div class="paneel" id="wijzPaneel" hidden role="dialog" aria-labelledby="wijzTitel"><div class="wijz"><div class="wijzKop"><h2 id="wijzTitel">Wijzigingen</h2><button class="wijzSluit" type="button" aria-label="Sluiten">×</button></div><div class="wijzLijst" id="wijzLijst"></div><div class="wijzVoet"><label><input type="checkbox" id="wijzUit"> Wijzigingen niet meer vanzelf tonen</label><button class="groot wijzGezien" type="button">Gezien</button></div></div></div>
-<div class="paneel" id="makersPaneel" hidden><h2>Makers</h2><p class="klein" style="max-width:560px;margin:0">Gebouwen: 3D BAG (CC BY 4.0) · Kaart: © OpenStreetMap-bijdragers, BGT (PDOK) · Grond: Poly Haven (CC0) · Mensen: MakeHuman, Quaternius (CC0) · Fatbike: GokuSSJB, fiets: Fairyflosslord7, winkelwagen: adrianxy, auto's: NNXST, scailman, VertexVendingMac, tonielpro520, speeltoestel: JanStano, wapens: TastyTony, bumstrum, Planetrix23, San.Dro, bojidarkn, bomen: wersaus33 (Sketchfab, CC BY 4.0) · Geluid: opnames van ezwa, thore, Dsw4 (publiek domein) en Sonothèque ADVL (CC0) via Wikimedia Commons · Karatebewegingen: ACCAD/The Ohio State University (CC BY 3.0), Kyokushin-dataset Szczęsna e.a. (CC0), tutusho (Sketchfab Standard) · Vislevel: hengel “Fishing Rod” (emelyarules), molen “Spinning Reel” (SiBeRiEIIIkA), krat “Beer crate” (3DDomino), karper “Carp Fish” (huykhoi2407), stoel “Camping Chair” (lpfeffer), blikje “Beer can” (Arte Hexe), ambulance “Ambulance” (mk2design), alle CC BY 4.0 via Sketchfab</p><button class="groot" style="padding:9px 28px;font-size:16px">Klaar</button></div>
+<div class="paneel" id="wijzPaneel" hidden role="dialog" aria-labelledby="wijzTitel"><div class="wijz"><div class="wijzKop"><h2 id="wijzTitel">Wijzigingen</h2><button class="wijzSluit" type="button" aria-label="Sluiten">×</button></div><div class="wijzLijst" id="wijzLijst" data-pad-rol></div><div class="wijzVoet"><label><input type="checkbox" id="wijzUit"> Wijzigingen niet meer vanzelf tonen</label><button class="groot wijzGezien" type="button">Gezien</button></div></div></div>
+<div class="paneel" id="makersPaneel" hidden><h2>Makers</h2><p class="klein" style="max-width:560px;margin:0">Gebouwen: 3D BAG (CC BY 4.0) · Kaart: © OpenStreetMap-bijdragers, BGT (PDOK) · Grond: Poly Haven (CC0) · Mensen: MakeHuman, Quaternius (CC0) · Fatbike: GokuSSJB, fiets: Fairyflosslord7, winkelwagen: adrianxy, auto's: NNXST, scailman, VertexVendingMac, tonielpro520, speeltoestel: JanStano, wapens: TastyTony, bumstrum, Planetrix23, San.Dro, bojidarkn, bomen: wersaus33 (Sketchfab, CC BY 4.0) · Geluid: opnames van ezwa, thore, Dsw4 (publiek domein) en Sonothèque ADVL (CC0) via Wikimedia Commons · Karatebewegingen: ACCAD/The Ohio State University (CC BY 3.0), Kyokushin-dataset Szczęsna e.a. (CC0), tutusho (Sketchfab Standard) · Vislevel: hengel “Fishing Rod” (emelyarules), molen “Spinning Reel” (SiBeRiEIIIkA), krat “Beer crate” (3DDomino), karper “Carp Fish” (huykhoi2407), stoel “Camping Chair” (lpfeffer), blikje “Beer can” (Arte Hexe), ambulance “Ambulance” (mk2design), alle CC BY 4.0 via Sketchfab · Controller-icoon: Lucide (ISC)</p><button class="groot" style="padding:9px 28px;font-size:16px">Klaar</button></div>
 
 <div id="vis" hidden>
   <div id="visBalk"><i></i></div>
@@ -325,6 +337,7 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
   <button id="visNood" aria-label="Noodknop">SOS</button>
   <div id="visEinde" hidden><h2>Nog een keer proberen?</h2><p id="visTijd"></p><div><button id="visJa">Ja</button><button id="visMenu">Menu</button></div></div>
 </div>
+<div id="padMenu" hidden><div id="padLijst"></div></div>
 <div id="kast" hidden><div id="kastLijst"></div></div>
 
 <div id="opties" hidden>
@@ -344,9 +357,9 @@ body.gepakt #wissel{opacity:1}body.gepakt #wissel svg{opacity:.9}
 </div>
 
 <!-- versie -->
-<script>window.VERSIE = "147d622bfe"; window.VERSIE_DATUM = "3-12, 22:40"; window.APP_VERSIE = "1.7.0";</script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=147d622bfe","./lib/three.module.js":"./lib/three.module.js?v=147d622bfe","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=147d622bfe","./lib/three-addons.js":"./lib/three-addons.js?v=147d622bfe","./src/autos.js":"./src/autos.js?v=147d622bfe","./src/config.js":"./src/config.js?v=147d622bfe","./src/effecten.js":"./src/effecten.js?v=147d622bfe","./src/figuren.js":"./src/figuren.js?v=147d622bfe","./src/geluid.js":"./src/geluid.js?v=147d622bfe","./src/karate.js":"./src/karate.js?v=147d622bfe","./src/kooi.js":"./src/kooi.js?v=147d622bfe","./src/magie.js":"./src/magie.js?v=147d622bfe","./src/main.js":"./src/main.js?v=147d622bfe","./src/mensen.js":"./src/mensen.js?v=147d622bfe","./src/muziek.js":"./src/muziek.js?v=147d622bfe","./src/straat.js":"./src/straat.js?v=147d622bfe","./src/verkeer.js":"./src/verkeer.js?v=147d622bfe","./src/versies.js":"./src/versies.js?v=147d622bfe","./src/vissen.js":"./src/vissen.js?v=147d622bfe","./src/wapens.js":"./src/wapens.js?v=147d622bfe","./src/wereld.js":"./src/wereld.js?v=147d622bfe"}}</script>
-<script type="module" src="./src/main.js?v=147d622bfe"></script>
+<script>window.VERSIE = "bb550f79d9"; window.VERSIE_DATUM = "4-12, 18:33"; window.APP_VERSIE = "1.8.0";</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=bb550f79d9","./lib/three.module.js":"./lib/three.module.js?v=bb550f79d9","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=bb550f79d9","./lib/three-addons.js":"./lib/three-addons.js?v=bb550f79d9","./src/autos.js":"./src/autos.js?v=bb550f79d9","./src/config.js":"./src/config.js?v=bb550f79d9","./src/controller.js":"./src/controller.js?v=bb550f79d9","./src/effecten.js":"./src/effecten.js?v=bb550f79d9","./src/figuren.js":"./src/figuren.js?v=bb550f79d9","./src/geluid.js":"./src/geluid.js?v=bb550f79d9","./src/karate.js":"./src/karate.js?v=bb550f79d9","./src/kooi.js":"./src/kooi.js?v=bb550f79d9","./src/magie.js":"./src/magie.js?v=bb550f79d9","./src/main.js":"./src/main.js?v=bb550f79d9","./src/mensen.js":"./src/mensen.js?v=bb550f79d9","./src/muziek.js":"./src/muziek.js?v=bb550f79d9","./src/straat.js":"./src/straat.js?v=bb550f79d9","./src/verkeer.js":"./src/verkeer.js?v=bb550f79d9","./src/versies.js":"./src/versies.js?v=bb550f79d9","./src/vissen.js":"./src/vissen.js?v=bb550f79d9","./src/wapens.js":"./src/wapens.js?v=bb550f79d9","./src/wereld.js":"./src/wereld.js?v=bb550f79d9"}}</script>
+<script type="module" src="./src/main.js?v=bb550f79d9"></script>
 <!-- /versie -->
 </body>
 </html>

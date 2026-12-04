@@ -42,6 +42,8 @@ h1{margin:0;font:900 clamp(26px,7vh,44px) system-ui;letter-spacing:.02em;text-tr
 #stick{position:absolute;left:max(40px,calc(var(--sal) + 30px));bottom:max(34px,calc(var(--sab) + 24px));width:104px;height:104px;border-radius:50%;background:#111317c8;border:2px solid #fff3;pointer-events:none;opacity:.7}
 #duim{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#d8f5d0;border:3px solid #111}
 #terug{position:fixed;left:max(10px,var(--sal));bottom:max(10px,var(--sab));z-index:5}
+body.pad #vlak,body.pad #stick,body.pad #hud .knop{display:none!important}
+body.pad .padFocus{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #ffc83d88}
 </style>
 </head>
 <body>
@@ -69,9 +71,9 @@ h1{margin:0;font:900 clamp(26px,7vh,44px) system-ui;letter-spacing:.02em;text-tr
   <button class="klein" id="anders">Andere vechter</button>
 </div>
 <!-- versie -->
-<script>window.VERSIE = "cc7f49acb4"; window.VERSIE_DATUM = "3-12, 22:28"; window.APP_VERSIE = "1.7.0";</script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=cc7f49acb4","./lib/three.module.js":"./lib/three.module.js?v=cc7f49acb4","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=cc7f49acb4","./lib/three-addons.js":"./lib/three-addons.js?v=cc7f49acb4","./src/autos.js":"./src/autos.js?v=cc7f49acb4","./src/config.js":"./src/config.js?v=cc7f49acb4","./src/effecten.js":"./src/effecten.js?v=cc7f49acb4","./src/figuren.js":"./src/figuren.js?v=cc7f49acb4","./src/geluid.js":"./src/geluid.js?v=cc7f49acb4","./src/karate.js":"./src/karate.js?v=cc7f49acb4","./src/kooi.js":"./src/kooi.js?v=cc7f49acb4","./src/magie.js":"./src/magie.js?v=cc7f49acb4","./src/main.js":"./src/main.js?v=cc7f49acb4","./src/mensen.js":"./src/mensen.js?v=cc7f49acb4","./src/muziek.js":"./src/muziek.js?v=cc7f49acb4","./src/straat.js":"./src/straat.js?v=cc7f49acb4","./src/verkeer.js":"./src/verkeer.js?v=cc7f49acb4","./src/versies.js":"./src/versies.js?v=cc7f49acb4","./src/vissen.js":"./src/vissen.js?v=cc7f49acb4","./src/wapens.js":"./src/wapens.js?v=cc7f49acb4","./src/wereld.js":"./src/wereld.js?v=cc7f49acb4"}}</script>
-<script type="module" src="./src/kooi.js?v=cc7f49acb4"></script>
+<script>window.VERSIE = "bb550f79d9"; window.VERSIE_DATUM = "4-12, 18:33"; window.APP_VERSIE = "1.8.0";</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=bb550f79d9","./lib/three.module.js":"./lib/three.module.js?v=bb550f79d9","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=bb550f79d9","./lib/three-addons.js":"./lib/three-addons.js?v=bb550f79d9","./src/autos.js":"./src/autos.js?v=bb550f79d9","./src/config.js":"./src/config.js?v=bb550f79d9","./src/controller.js":"./src/controller.js?v=bb550f79d9","./src/effecten.js":"./src/effecten.js?v=bb550f79d9","./src/figuren.js":"./src/figuren.js?v=bb550f79d9","./src/geluid.js":"./src/geluid.js?v=bb550f79d9","./src/karate.js":"./src/karate.js?v=bb550f79d9","./src/kooi.js":"./src/kooi.js?v=bb550f79d9","./src/magie.js":"./src/magie.js?v=bb550f79d9","./src/main.js":"./src/main.js?v=bb550f79d9","./src/mensen.js":"./src/mensen.js?v=bb550f79d9","./src/muziek.js":"./src/muziek.js?v=bb550f79d9","./src/straat.js":"./src/straat.js?v=bb550f79d9","./src/verkeer.js":"./src/verkeer.js?v=bb550f79d9","./src/versies.js":"./src/versies.js?v=bb550f79d9","./src/vissen.js":"./src/vissen.js?v=bb550f79d9","./src/wapens.js":"./src/wapens.js?v=bb550f79d9","./src/wereld.js":"./src/wereld.js?v=bb550f79d9"}}</script>
+<script type="module" src="./src/kooi.js?v=bb550f79d9"></script>
 <!-- /versie -->
 </body>
 </html>

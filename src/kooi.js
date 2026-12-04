@@ -7,6 +7,7 @@ import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
 import { laadKarate, TECHNIEK } from "./karate.js";
 import { Geluid } from "./geluid.js";
 import { Muziek } from "./muziek.js";
+import { maakController, zichtbaar } from "./controller.js";
 
 /**
  * De vechters. Een nieuwe vechter toevoegen = hier een regel erbij (en een model in tools/mensen/mensen.json).
@@ -337,6 +338,7 @@ function stapGevecht(dt, mijn) {
 const camDoel = new THREE.Vector3(0, 1.4, 6), kijkDoel = new THREE.Vector3(0, 1.05, 0), loodrecht = new THREE.Vector3(0, 0, 1);
 function lus(nu) {
   const dt = Math.min(0.05, (nu - (lus.t ?? nu)) / 1000); lus.t = nu; beeld++;
+  pad.stap(dt);
   if (A && B) {
     if (spel.fase === "vecht") {
       // jouw invoer: de stuurknuppel ten opzichte van het beeld
@@ -408,6 +410,20 @@ function knoppen() {
   $("#anders").addEventListener("click", () => { $("#uitslag").hidden = true; $("#kies").hidden = false; for (const v of [A, B]) scene.remove(v.m.object); A = B = null; });
   teken();
 }
+
+// controller: linkerstick = bewegen, ✕ of R2 = stoot, ○ of R1 = trap, L1 of L2 vasthouden = blokken (schema in de README)
+const pad = maakController({
+  lagen: () => ["#uitslag", "#kies"].map((s) => $(s)).find(zichtbaar) ?? null,
+  eerst: (laag) => (laag.id === "uitslag" ? $("#opnieuw") : $("#start")),
+  terug: (laag) => (laag.id === "uitslag" ? $("#anders").click() : $("#terug").click()),
+  start: (laag) => (laag.id === "uitslag" ? $("#opnieuw") : $("#start")).click(),
+  spelen: (p) => {
+    if (p.lx || p.ly || pad.stick) { invoer.x = p.lx; invoer.y = -p.ly; pad.stick = !!(p.lx || p.ly); } // terug in het midden: stilstaan
+    if (p.druk(0) || p.druk(7) || p.druk(2)) invoer.stoot = true;
+    if (p.druk(1) || p.druk(5) || p.druk(3)) invoer.trap = true;
+    if (p.anders(4, 6)) invoer.blok = p.knop(4) || p.knop(6);
+  },
+});
 
 (async () => {
   bouwKooi();

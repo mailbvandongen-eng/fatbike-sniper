@@ -29,6 +29,51 @@ Fietsen, fatbikes en auto's worden in code opgebouwd (`src/figuren.js`).
 - bewegingen uit de [Universal Animation Library](https://quaternius.com) 1 en 2 van Quaternius (CC0): lopen, rennen, fietsen, zitten, bellen, praten, vallen, opstaan …; `bewegingen.py` zet ze op één skelet;
 - `tools/mensen/bouw.sh` bouwt alles opnieuw en maakt het klein met meshopt (decoder: `lib/meshopt_decoder.mjs`, MIT). Geluid wordt met de Web Audio API gemaakt. Er zijn geen bestanden van derden nodig, behalve three.js (MIT) in `lib/`.
 
+## Spelen met een controller
+
+Werkt met elke controller die de browser kent, ook in Safari op de iPhone: GameSir G8, Backbone, Razer Kishi, Xbox en PlayStation. Ze gebruiken allemaal dezelfde knopindeling. De code staat in `src/controller.js`.
+
+- Safari geeft de controller pas aan het spel na de eerste knopdruk. Die eerste druk telt meteen mee.
+- Zodra je de controller gebruikt, gaan álle knoppen op het scherm weg, ook het nootje bovenin. In het beginscherm verschijnt een klein controller-icoontje (Lucide, ISC). Raak je het scherm aan, dan komen alle knoppen terug.
+- **Start / Options** opent tijdens het spelen het controllermenu: een rijtje van de bekende iconen, zonder tekst, voor alles wat anders alleen met een schermknop kan. Je ziet alleen wat je nu ook op het scherm zou zien: hoger, lager, lopen, wapen, richten, sprinten, instappen, claxon en het nootje (geluid en muziek). Kies met de kruistoetsen of de linkerstick en ✕; ○ of Start = dicht.
+
+**Bij je raam (sluipschutter)**
+
+| Knop | Wat |
+|---|---|
+| Rechterstick | Richten. Rond het midden heel fijn, helemaal uitgeslagen versnelt hij. Door de kijker draait hij vanzelf fijner. |
+| L2 (vasthouden) | Door de kijker kijken. Loslaten = weer gewoon kijken. |
+| Linkerstick omhoog / omlaag | In- en uitzoomen (2× tot 40×). Omhoog vanuit gewoon kijken = de kijker op 2×. |
+| R2 of ✕ / A | Schieten (vasthouden bij het machinegeweer en de vlammenwerper). Het geweer laadt vanzelf door; herladen hoeft niet. |
+| ○ / B | Uit de kijker |
+| □ / X | De wapenkast (de heks, het jongetje en het meisje: volgende spreuk of truc) |
+| △ / Y | Naar beneden, de straat op |
+| R1 of ↑ / L1 of ↓ | Verdieping hoger / lager |
+| Start / Options | Het controllermenu (zie hieronder). Het spel heeft geen pauze. |
+
+**Op straat**
+
+| Knop | Wat |
+|---|---|
+| Linkerstick | Lopen |
+| Rechterstick | Rondkijken |
+| R2 of ✕ / A | Schieten, slaan, gooien of toveren |
+| L2 (vasthouden) | Richten met het pistool (karateka: trappen) |
+| L3 (stick indrukken) | Sprinten aan / uit |
+| □ / X | Ander wapen |
+| ○ / B | In- of uitstappen bij een auto |
+| △ / Y | Terug naar je raam |
+
+**In de auto:** linkerstick sturen, R2 gas, L2 remmen en achteruit, ✕ claxon, ○ uitstappen.
+
+**Karpervissen (Landlustlaan):** ✕ of R2 = trekken, ○ of △ = de noodknop.
+
+**Kooigevecht:** linkerstick = bewegen, ✕, □ of R2 = stoot, ○, △ of R1 = trap, L1 of L2 vasthouden = blokken.
+
+**Menu's** (beginscherm, kiezen, opties, wapenkast, wijzigingen, na een ronde): kruistoetsen of linkerstick = kiezen (de gekozen knop heeft een witte rand), ✕ = doen, ○ = terug of dicht, rechterstick = een lange lijst schuiven. Start = Begin (beginscherm) of Volgende ronde. Is er een nieuwe versie, dan staat de focus na een ronde eerst op "Nieuwe versie · bijwerken".
+
+Testen: `node tools/controller.cjs /tmp/fbs/controller` (een nepcontroller in Chromium; ongeveer 5 minuten op deze server).
+
 ## Werken aan het spel
 
 ```

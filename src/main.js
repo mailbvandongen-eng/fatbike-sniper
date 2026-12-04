@@ -14,6 +14,7 @@ import { laadAutos, maakAuto } from "./autos.js";
 import { maakStraat } from "./straat.js";
 import { Effecten } from "./effecten.js";
 import { Geluid } from "./geluid.js";
+import { maakController, zichtbaar } from "./controller.js";
 
 const $ = (s) => document.querySelector(s);
 // het level: uit het adres (?level=), anders de laatste keuze, anders het Julianaplein
@@ -2408,6 +2409,104 @@ wijzPaneel.addEventListener("click", (e) => { if (e.target === wijzPaneel) sluit
 }
 $("#volgende").addEventListener("click", () => {
   $("#einde").hidden = true; $("#start").hidden = false; toonStart(); });
+// ---------- controller (GameSir, Backbone, Kishi, Xbox, PlayStation): het schema staat in de README ----------
+// Begin je met de controller, dan kan Safari het geluid nog tegenhouden tot je het scherm aanraakt; daarom bij elke aanraking nog eens aanzetten.
+addEventListener("touchend", () => { if (spel.bezig || vis) geluid.start(); }, { passive: true });
+const MENULAGEN = ["#wijzPaneel", "#spelerPaneel", "#levelPaneel", "#makersPaneel", "#opties", "#padMenu", "#kast", "#visEinde", "#einde", "#start"];
+const padKijk = { vx: 0, vy: 0, vol: 0 }; // de rechterstick: soepele snelheid en versnelling bij vol uitslaan
+let padStick = false; // stond de linkerstick het vorige beeld nog uit het midden?
+// Start: een klein menu met de iconen van de schermknoppen, want die zijn weg zolang je de controller gebruikt.
+// Alleen wat je nu ook op het scherm zou zien; geen tekst.
+function openPadMenu() {
+  const lijst = $("#padLijst"); lijst.textContent = "";
+  const icoon = (sel) => { const el = $(sel); const svg = sel === "#richt" ? el.querySelector(karateka ? ".trap" : ".mik") : el.querySelector("svg:not([style*='none'])") ?? el.querySelector("svg"); return svg.outerHTML.replace(/style="[^"]*"/, ""); };
+  const doe = [];
+  if (!loop.aan) doe.push(["#hoger", () => wisselStand(1)], ["#lager", () => wisselStand(-1)]);
+  if (!rij.aan) doe.push(["#loopKnop", () => zetLopen(!loop.aan)]);
+  if (!rij.aan) doe.push(["#wapen", () => (loop.aan || heks || jong ? volgendWapen() : openKast())]);
+  if (loop.aan && !rij.aan && !heks) doe.push(["#richt", () => (karateka ? sla("trap") : zetMikken(!loop.mikken))]);
+  if (loop.aan && !rij.aan) doe.push(["#sprint", () => { loop.sprint = !loop.sprint; }]);
+  if (rij.aan || (loop.aan && rij.kans)) doe.push(["#instap", () => (rij.aan ? stapUit() : stapIn())]);
+  if (rij.aan) doe.push(["#claxon", () => geluid.toeter(1)]);
+  doe.push(["#geluidKnop", () => { geluid.start(); alleenGeluid = true; tekenOpties(); $("#opties").hidden = false; }]);
+  for (const [sel, f] of doe) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.knop = sel.slice(1); b.setAttribute("aria-label", $(sel).getAttribute("aria-label") ?? "");
+    b.innerHTML = icoon(sel); b.classList.toggle("aan", $(sel).classList.contains("aan"));
+    b.addEventListener("click", () => { $("#padMenu").hidden = true; f(); });
+    lijst.append(b);
+  }
+  $("#padMenu").hidden = false;
+}
+const pad = maakController({
+  lagen: () => MENULAGEN.map((sel) => $(sel)).find(zichtbaar) ?? null,
+  eerst: (laag, lijst) => {
+    const bijwerk = [...laag.querySelectorAll(".bijwerk")].find(zichtbaar);
+    if (laag.id === "start") return bijwerk ?? $("#begin");
+    if (laag.id === "einde") return bijwerk ?? $("#volgende");
+    if (laag.id === "wijzPaneel") return laag.querySelector(".wijzGezien");
+    if (laag.id === "opties") return lijst.find((el) => el.id !== "optieDicht");
+    if (laag.id === "padMenu") return lijst[0];
+    return null;
+  },
+  terug: (laag) => {
+    if (laag.id === "wijzPaneel") return sluitWijzigingen();
+    if (laag.id === "visEinde") return $("#visMenu").click();
+    if (laag.classList.contains("paneel") || ["opties", "kast", "padMenu"].includes(laag.id)) laag.hidden = true;
+  },
+  start: (laag) => {
+    if (laag.id === "start") return $("#begin").click();
+    if (laag.id === "einde") return $("#volgende").click();
+    if (laag.id === "opties" || laag.id === "padMenu") laag.hidden = true;
+  },
+  spelen: (p, dt) => {
+    // het vislevel: trekken en de noodknop
+    if (vis && vis.fase !== "uit") { if (p.druk(0) || p.druk(7)) vis.trek(); if (p.druk(1) || p.druk(3)) vis.nood(); return; }
+    if (p.druk(9)) { if (spel.bezig) openPadMenu(); return; } // Start/Options = het controllermenu
+    if (!spel.bezig) return;
+    const scoop = !loop.aan && kijk.zoom > 1.5;
+    // rechterstick: richten. Rond het midden heel fijn (derde macht), vol uitgeslagen versnelt hij na een tel tot 2×.
+    // draai() rekent in beeldpunten en schaalt met het beeld mee: door de kijker draait hij dus vanzelf veel fijner.
+    const kromme = (v) => Math.sign(v) * (0.22 * Math.abs(v) + 0.78 * Math.abs(v) ** 3);
+    const uit = Math.hypot(p.rx, p.ry);
+    padKijk.vol = uit > 0.92 ? Math.min(1, padKijk.vol + dt * 1.6) : Math.max(0, padKijk.vol - dt * 5);
+    const tempo = innerHeight * (scoop ? 0.95 : 1.25) * (1 + padKijk.vol * 1.1);
+    const zacht = 1 - Math.exp(-dt * 16);
+    padKijk.vx += (kromme(p.rx) * tempo - padKijk.vx) * zacht; padKijk.vy += (kromme(p.ry) * tempo - padKijk.vy) * zacht;
+    if (Math.abs(padKijk.vx) + Math.abs(padKijk.vy) > 0.5 && !rij.aan) draai(padKijk.vx * dt, padKijk.vy * dt);
+    if (loop.aan) {
+      // lopen en sturen met de linkerstick
+      if (p.lx || p.ly || padStick) { loop.stick.x = p.lx; loop.stick.y = -p.ly; padStick = !!(p.lx || p.ly); }
+      if (rij.aan) {
+        if (p.anders(7)) rij.gas = p.knop(7); if (p.anders(6)) rij.rem = p.knop(6); // R2 = gas, L2 = rem en achteruit
+        if (p.druk(0)) geluid.toeter(1); // ✕ = claxon
+      } else {
+        if (p.druk(7) || p.druk(0)) actie(); // R2 of ✕ = schieten, slaan, gooien, toveren
+        if (p.anders(0, 7)) vuurVast = p.knop(7) || p.knop(0); // vasthouden: machinegeweer, vlammenwerper
+        if (karateka) { if (p.druk(6)) sla("trap"); } // L2 = trappen
+        else if (p.anders(6)) zetMikken(p.knop(6)); // L2 vasthouden = richten met het pistool
+        if (p.druk(10)) loop.sprint = !loop.sprint; // L3 = sprinten
+        if (p.druk(2)) volgendWapen(); // □ = ander wapen
+      }
+      if (p.druk(1)) rij.aan ? stapUit() : stapIn(); // ○ = in- of uitstappen
+      if (p.druk(3)) zetLopen(false); // △ = terug naar je raam
+      return;
+    }
+    // bij je raam: L2 vasthouden = door de kijker; de linkerstick zoomt (omhoog = verder in)
+    if (p.druk(6)) zetZoom(kijk.scoopZoom);
+    if (p.los(6)) zetZoom(1);
+    if (p.ly) {
+      if (kijk.zoom > 1.5) { const z = kijk.zoom * Math.exp(-p.ly * dt * 1.8); zetZoom(z < 1.9 && !p.knop(6) ? 1 : Math.max(2, z)); }
+      else if (p.ly < -0.3) zetZoom(2);
+    }
+    if (p.druk(7) || p.druk(0)) actie(); // R2 of ✕ = schieten (het geweer laadt vanzelf door)
+    if (p.anders(0, 7)) vuurVast = p.knop(7) || p.knop(0);
+    if (p.druk(1)) zetZoom(1); // ○ = uit de kijker
+    if (p.druk(2)) heks || jong ? volgendWapen() : openKast(); // □ = de wapenkast (of je volgende spreuk of truc)
+    if (p.druk(3)) zetLopen(true); // △ = naar beneden, de straat op
+    if (p.druk(5) || p.druk(12)) wisselStand(1); // R1 of ↑ = hoger
+    if (p.druk(4) || p.druk(13)) wisselStand(-1); // L1 of ↓ = lager
+  },
+});
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------- detail: dichtbij (of in de kijker) de fijne mens, ver weg de lichte ----------
@@ -2454,6 +2553,7 @@ let tijd = 0;
 function lus() {
   klok.update();
   const echt = Math.min(klok.getDelta(), 0.05);
+  pad.stap(echt);
   tijdSchaal = THREE.MathUtils.lerp(tijdSchaal, filmCam ? 0.18 : 1, Math.min(1, echt * 8));
   const dt = echt * tijdSchaal;
   tijd += dt;
